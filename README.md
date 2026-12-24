@@ -4,8 +4,8 @@
 以企業人資行政規範為情境的文件治理、資料清理與 AI 知識檢索導入研究
 
 - Project Status：**In Progress**
-- Target Version：**V0.1 Portfolio Preview**
-- 目前處於規劃與預發布準備階段；尚未完成 RAG 技術實作及檢索品質驗證。
+- Published Version：**V0.1 Portfolio Preview**
+- V0.1 作品集預覽版已公開發布；V0.2 RAG 技術實作及檢索品質驗證尚待進行。
 
 ## 專案概述
 
@@ -106,17 +106,17 @@ V0.2 規劃免註冊的 HTML／CSS／JavaScript 最小問答展示，可呈現�
 
 | 版本 | 規劃內容 | 狀態 |
 |---|---|---|
-| V0.1 Portfolio Preview | 問題與需求、治理及概念設計、實作路線圖、GitHub 公開預發布 | IN PROGRESS；路線圖初稿已建立，公開發布及驗收待完成 |
+| V0.1 Portfolio Preview | 問題與需求、治理及概念設計、實作路線圖、GitHub 公開發布 | PUBLISHED；使用者人工線上驗收已完成 |
 | V0.2 Functional PoC | 模擬資料、解析與治理、最小可行 RAG、清理前後比較 | PLANNED |
 | V0.3 Extended Integration | Bedrock 進階應用、進階 API、完整介面、權限與自動化 | DEFERRED；選做，未承諾實作 |
 
-專案命名、定位、最小發布範圍、版本與實作邊界已確認；本機儲存庫與基礎目錄已建立。文件與路線圖初稿已建立，尚待使用者最終驗收；GitHub 公開發布尚未完成，RAG 實作及檢索品質驗證尚未完成（NOT TESTED）。
+專案命名、定位、最小發布範圍、版本與實作邊界已確認；V0.1 Repository 已公開發布並通過使用者人工線上驗收。V0.2 技術可行性及檢索品質尚未驗證（NOT TESTED），RAG 系統尚未實作或部署；整體求職作品交付仍在進行中。
 
 ## 專案文件導覽
 
 - [商業背景與高階需求](docs/01-Business-Context.md)
 - [解決方案設計](docs/02-Solution-Design.md)
-- [實作路線圖](docs/03-Implementation-Roadmap.md)：初稿已建立，尚待使用者最終驗收。
+- [實作路線圖](docs/03-Implementation-Roadmap.md)：版本規劃、里程碑及驗收條件。
 
 ## 資料聲明與研究限制
 

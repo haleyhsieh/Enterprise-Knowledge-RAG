@@ -10,7 +10,7 @@
 
 | 版本 | 目標與範圍 | 狀態 |
 |---|---|---|
-| V0.1 Portfolio Preview | 公開可閱讀的分析及研究規劃：背景、需求、治理、概念圖、路線圖，以及 GitHub 發布與驗收；不含可操作 RAG 系統 | IN PROGRESS |
+| V0.1 Portfolio Preview | 公開可閱讀的分析及研究規劃：背景、需求、治理、概念圖、路線圖，以及 GitHub 發布與驗收；不含可操作 RAG 系統 | PUBLISHED |
 | V0.2 Functional PoC | 建立小規模模擬知識庫，驗證解析、OCR、清理治理、最小 RAG 及資料治理前後的檢索品質 | PLANNED |
 | V0.3 Extended Integration | 依 V0.2 結果、成本與需求評估進階整合；不承諾實作 | DEFERRED |
 
@@ -26,11 +26,12 @@ V0.2 規劃四項主題：一般請假、颱風假、生理假、薪酬標準；
 | 商業背景與高階需求 | 01-Business-Context.md 初稿 | COMPLETED |
 | 解決方案設計 | 02-Solution-Design.md 初稿 | COMPLETED |
 | 概念流程圖 | Knowledge-Pipeline.mmd 原始碼及靜態結構檢查 | COMPLETED |
+| 預定技術整合架構 | Proposed-Technology-Architecture.mmd | COMPLETED |
 | 實作路線圖 | 03-Implementation-Roadmap.md 初稿 | COMPLETED |
-| GitHub 公開發布 | Public Repository | PLANNED |
-| 公開內容、連結與圖表渲染驗收 | GitHub 線上驗證 | NOT TESTED |
+| GitHub 公開發布 | Public Repository | COMPLETED |
+| 公開內容、連結與圖表渲染驗收 | 使用者人工 GitHub 線上驗收 | COMPLETED |
 
-文件初稿建立不等於使用者最終驗收或正式發布驗收。Mermaid 原始碼及靜態結構檢查已完成，GitHub 實際渲染尚未驗證（NOT TESTED）。
+V0.1 Repository 已公開發布並通過使用者人工線上驗收（CLOSED WITH NOTES）；此成果不等於整體 PORT-02 求職作品交付結案。V0.2 技術可行性及四項檢索品質驗證仍為 NOT TESTED；AWS 與 Google Cloud 資源尚未建立，RAG 系統尚未實作或部署。
 
 ## V0.2 實作里程碑
 
@@ -82,7 +83,7 @@ A 組使用原始資料與基本匯入或預設處理；B 組使用治理後資�
 8. GitHub 公開發布、文件連結及圖表渲染通過驗收。
 9. SA／PM 履歷專案文字及作品連結完成準備。
 
-第 8 項為 Repository 公開發布驗收，第 9 項為整體求職作品交付驗收。公開發布、線上連結與圖表渲染、履歷文字及作品連結尚未完成或驗證；整體驗收尚未完成。
+第 8 項為 Repository 公開發布驗收，已完成使用者人工線上驗收；第 9 項為整體求職作品交付驗收，SA／PM 履歷文字及作品連結準備維持 PENDING。Repository 公開發布不等於整體 PORT-02 求職交付任務結案。
 
 ### V0.2
 
