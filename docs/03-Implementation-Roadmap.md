@@ -38,23 +38,22 @@ V0.2 規劃四項主題：一般請假、颱風假、生理假、薪酬標準；
 |---|---|---|---|
 | POC-01 | 模擬資料建立 | 8–12 份自行建立的模擬文件 | PLANNED |
 | POC-02 | 原始資料盤點 | 文件清冊、資料品質問題紀錄 | PLANNED |
-| POC-03 | 文件解析與清理 | 驗證 Google Cloud Vision API OCR、Python 解析與清理；保留 OCR 原始回應及校正紀錄，Tesseract 為備選 | PLANNED |
-| POC-04 | 文件治理 | Python 治理、Metadata、版本及有效期間；JSON／CSV 為候選中間格式，知識庫匯入與 Metadata 傳遞待驗證 | PLANNED |
-| POC-05 | 技術可行性驗證 | 評估 Vision API、Dify、Amazon Bedrock、模型支援、IAM／Authentication、Metadata Filtering、整合、成本與 Web App 存取及分享限制 | PLANNED |
-| POC-06 | RAG 最小實作 | 規劃 Dify Knowledge Base、Chatflow、Bedrock 候選模型服務及 Dify Web App 基本查詢 | PLANNED |
-| POC-07 | 對照實驗 | 12–16 項檢索案例及 A／B 實驗紀錄 | PLANNED |
+| POC-03 | 文件解析與清理 | 驗證 Google Cloud Vision API OCR、Python、PyMuPDF、Pandas／openpyxl；保留 OCR 回應與校正紀錄，Tesseract 為備選 | PLANNED |
+| POC-04 | 文件治理 | Metadata、版本、有效期間、來源追溯；JSON／CSV 候選中間格式，清洗後文件與 Metadata 的 S3／Knowledge Bases 匯入對應待驗證 | PLANNED |
+| POC-05 | 技術可行性驗證 | Vision API、S3、Bedrock Knowledge Bases、S3 Vectors、模型、IAM 最小權限、Metadata Filtering、引用、Lambda／API、後端配額、前端部署與展示限制、區域及成本 | PLANNED |
+| POC-06 | RAG 最小實作 | S3、Knowledge Bases、S3 Vectors、Lambda 最小 API、後端請求與用量驗證、HTML／CSS／JavaScript 展示介面及答案引用 | PLANNED |
+| POC-07 | 對照實驗 | 12–16 項檢索案例及原始資料／治理後資料 A／B 紀錄 | PLANNED |
 | POC-08 | 結果分析 | 治理前後差異、失敗案例、限制及改善方向 | PLANNED |
 
-上述為主要交付順序；格式支援、OCR 能力及匯入限制可於前期先行確認，不必等全部資料清理完成。POC-05 是正式可行性及候選方案評估。Dify 為優先評估平台，Amazon Bedrock 為候選模型服務；工具、模型、整合、部署及成本尚待驗證。Dify Web App 為使用既有介面的規劃，不新增自訂前端。若 Bedrock 整合不可行，應記錄限制並另行確認替代模型，不預定最終替代方案。
+上述為主要交付順序；格式支援、OCR 能力及匯入限制可於前期確認，不必等全部資料清理完成。POC-05 是正式可行性及候選方案評估。AWS Managed RAG 與 Serverless 方向已確認，但服務、模型、Region、API Gateway 或 Function URL、展示部署、整合與成本均待驗證，所有雲端服務尚未建立或部署。
 
-A 組沿用原始資料與基本匯入或預設處理；B 組使用治理後資料。盡量維持相同模型、向量嵌入（Embedding）、文字分段（Chunking）、檢索參數與測試問題，不一致時記錄差異與限制。Google OCR 與 Python 屬預定治理流程；若 A 組無法直接匯入或檢索，記錄實際限制，不得未記錄便清理原始資料。實驗尚未執行。
+A 組使用原始資料與基本匯入或預設處理；B 組使用治理後資料。盡量維持相同模型、Embedding、Chunking、檢索設定與問題；格式、匯入或技術限制使條件不一致時記錄差異與限制。若 A 組無法直接匯入或檢索，須記錄實際限制，不得未記錄便清理原始資料。實驗尚未執行（NOT TESTED）。
 
 ## V0.3 延伸研究
 
-下列方向均為 DEFERRED，非 V0.2 必要項目，也不構成實作承諾：Amazon Bedrock 進階應用、Amazon S3、AWS Lambda、Amazon Bedrock Knowledge Bases、Amazon Textract、自訂 API、自訂查詢介面、使用角色與存取權限管理、自動化文件處理及知識庫更新。
+下列方向均為 DEFERRED，非 V0.2 必要項目，也不構成實作承諾：Amazon Bedrock 進階應用、Amazon Textract 候選研究、進階 API 與應用整合、完整自訂對話介面、會員與角色權限管理、自動化文件處理、自動化知識庫更新，以及進階監控與治理。
 
 是否實作取決於 V0.2 驗證結果、技術可行性、成本與維護需求、實際應用價值及可投入資源。
-
 ## 風險與相依條件
 
 以下為規劃中的風險及因應方向，不代表風險已發生或已處理。
@@ -64,8 +63,8 @@ A 組沿用原始資料與基本匯入或預設處理；B 組使用治理後資�
 | RISK-01 | 文件格式支援限制 | 原始資料可能無法直接匯入 | 前期驗證格式及轉換方式 |
 | RISK-02 | OCR 辨識品質 | 文字錯誤影響檢索與答案 | 抽樣檢查並記錄問題 |
 | RISK-03 | 文件版本衝突 | 引用過期或不適用制度 | 管理版本、有效期間與待確認狀態 |
-| RISK-04 | Metadata 與檢索能力限制 | 難以控制文件適用範圍 | 驗證平台能力及替代方案 |
-| RISK-05 | 平台與模型成本 | PoC 成本超出預期 | 實作前評估服務費用及資源 |
+| RISK-04 | Metadata、引用與雲端整合限制 | 難以控制適用範圍或追溯來源 | 驗證 Knowledge Bases、S3 Vectors、Region 與整合能力 |
+| RISK-05 | 雲端模型及展示成本 | PoC 成本超出預期 | 試算全服務成本，評估後端配額與預算警報 |
 | RISK-06 | 對照實驗條件不一致 | 難以判斷治理影響 | 控制變因並記錄差異 |
 | RISK-07 | 模擬資料代表性不足 | 結果不能直接推廣至真實企業 | 說明樣本規模及研究限制 |
 

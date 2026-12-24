@@ -9,7 +9,7 @@
 
 ## 專案概述
 
-本專案是自主系統分析與 AI 技術整合研究，從文件品質、資料治理、版本管理及知識檢索可靠性出發，以檢索增強生成（Retrieval-Augmented Generation，RAG）作為後續技術驗證手段。
+本專案是自主系統分析與 AI 技術整合研究，採作品集發布優先模式（Portfolio First Mode），從文件品質、資料治理、版本管理及知識檢索可靠性出發，以檢索增強生成（Retrieval-Augmented Generation，RAG）作為後續技術驗證手段。
 
 ## 商業背景與核心問題
 
@@ -97,17 +97,18 @@ flowchart TD
 
 ## 技術研究方向
 
-預定技術方向（PROPOSED）為 Google Cloud Vision API、Python、Dify 與 Amazon Bedrock：分別研究圖片文字辨識、多格式資料處理與治理、知識庫及 RAG 工作流程，以及候選模型服務。此組合對應圖片公告難以檢索、文件治理及小規模 PoC 的需求；Tesseract 為本機 OCR 備選（ALTERNATIVE）。
+考量企業資安政策、供應商合規審查、第三方平台依賴、部署維護成本及 AWS 原生整合需求，本研究優先評估 AWS Managed RAG 與 Serverless Architecture，以建立低維運負擔的輕量化概念驗證。技術方向已確認（CONFIRMED），實作為 PLANNED，服務整合及可行性為 PENDING／NOT TESTED。
 
-技術方向已確認，實際工具與模型選型、平台整合、部署及成本均待驗證；技術實作與可行性驗證為 NOT TESTED，尚未完成雲端服務或 Dify 串接。詳見[技術選用與預定架構](docs/02-Solution-Design.md#技術候選方案)及[預定技術整合架構原始碼](assets/diagrams/Proposed-Technology-Architecture.mmd)。
+預定以 Google Cloud Vision API 辨識圖片及必要掃描文件，Python 執行多格式解析與資料治理；Tesseract 為本機 OCR 備選。清洗後文件規劃存入 Amazon S3，優先評估 Amazon Bedrock Knowledge Bases、S3 Vectors 與 Bedrock 候選模型，並以 AWS Lambda 提供後端查詢。API Gateway 或 Lambda Function URL、前端部署方式均待評估，所有服務尚未建立或部署。
 
+V0.2 規劃免註冊的 HTML／CSS／JavaScript 最小問答展示，可呈現預設問題、答案及引用來源；後端需先驗證請求及配額再呼叫付費服務，並評估節流、費用警報與緊急停用，以降低成本風險，並不保證免費。詳見[技術方案與官方參考](docs/02-Solution-Design.md#技術候選方案)及[預定技術整合架構](assets/diagrams/Proposed-Technology-Architecture.mmd)。
 ## 版本規劃與目前進度
 
 | 版本 | 規劃內容 | 狀態 |
 |---|---|---|
 | V0.1 Portfolio Preview | 問題與需求、治理及概念設計、實作路線圖、GitHub 公開預發布 | IN PROGRESS；路線圖初稿已建立，公開發布及驗收待完成 |
 | V0.2 Functional PoC | 模擬資料、解析與治理、最小可行 RAG、清理前後比較 | PLANNED |
-| V0.3 Extended Integration | Bedrock 進階應用、API、自訂介面、權限與自動化 | DEFERRED；選做，未承諾實作 |
+| V0.3 Extended Integration | Bedrock 進階應用、進階 API、完整介面、權限與自動化 | DEFERRED；選做，未承諾實作 |
 
 專案命名、定位、最小發布範圍、版本與實作邊界已確認；本機儲存庫與基礎目錄已建立。文件與路線圖初稿已建立，尚待使用者最終驗收；GitHub 公開發布尚未完成，RAG 實作及檢索品質驗證尚未完成（NOT TESTED）。
 

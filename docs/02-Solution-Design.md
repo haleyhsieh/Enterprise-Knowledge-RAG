@@ -20,7 +20,7 @@ V0.2 規劃四項主題：一般請假、颱風假、生理假及薪酬標準；
 
 ## Metadata 與版本管理策略
 
-以下中繼資料（Metadata）為最小概念建議，尚非正式資料庫 Schema 或 Dify Metadata 規格。
+以下中繼資料（Metadata）為最小概念建議，尚非正式資料庫 Schema 或平台 Metadata 規格。
 
 | 欄位 | 用途 |
 |---|---|
@@ -41,138 +41,145 @@ V0.2 規劃四項主題：一般請假、颱風假、生理假及薪酬標準；
 
 ## 技術候選方案
 
-| 方向 | 預定評估用途 | 狀態 |
-|---|---|---|
-| Dify | 優先評估知識庫與 RAG 應用平台 | PENDING |
-| AWS Bedrock | 模型及 RAG 相關服務候選 | PENDING |
-| 文件解析、OCR 與清理 | 評估多格式內容擷取與標準化 | PENDING |
-| Chunking、Metadata、Embedding、向量資料庫（Vector Database） | 評估索引、檢索與治理所需能力 | PENDING |
-
-預定技術方向已確認，具體工具選型、模型版本、平台整合、部署方式及成本仍待驗證；尚未完成帳號設定、串接、選型、部署或成本驗證，不預設平台支援任何特定格式或能力。
+考量企業資安政策、供應商合規審查、第三方平台依賴、部署維護成本及 AWS 原生服務整合需求，本研究優先評估 AWS Managed Services 與 Serverless Architecture，以建立低維運負擔的輕量化 RAG 概念驗證方案。方向決策為 CONFIRMED，候選方案為 PROPOSED，具體選型、模型、區域、整合與部署均為 PENDING；技術實作及驗證為 PLANNED／NOT TESTED。
 
 ### 多格式文件解析策略（Multi-format Document Processing Strategy）
 
-不同格式採適當方式解析為共同治理可用的中間內容，再進行文字清理、標準化、分類、Metadata、版本、有效期間與來源追溯，不為每種格式建立獨立完整架構。JSON／CSV 為候選中間資料與實驗紀錄格式，實際匯入及 Metadata 傳遞待 Dify 驗證，尚無正式 Schema。
+不同格式解析為共同治理可用的中間內容，再執行清理、標準化、分類、Metadata、版本、有效期間及來源追溯。JSON／CSV 為候選中間資料及實驗紀錄格式，尚無正式 Schema；S3 與 Knowledge Bases 的匯入格式、Metadata 對應及同步方式待驗證。
 
-| 格式 | 資料特性 | 預定處理方式與候選工具 | 範圍 |
+| 格式 | 特性 | 預定處理與候選工具 | 範圍 |
 |---|---|---|---|
-| JPG | 影像型非結構化資料 | OCR：Google Cloud Vision API | V0.2 |
-| PDF | 版面導向文件 | 文字擷取：PyMuPDF；掃描文件視需要使用 Vision OCR | V0.2 |
-| XLSX | 表格型資料 | 表格及欄位解析：Pandas／openpyxl | V0.2 |
-| PNG | 影像型非結構化資料 | OCR：Google Cloud Vision API | Target |
-| CSV | 結構化表格 | 欄位解析：Pandas | Target |
-| DOCX | 具文件結構的文字 | 段落、標題及表格擷取：python-docx | Target |
-| TXT | 非結構化文字 | 文字讀取：Python | Target |
-| XML | 半結構化資料 | 標籤與階層解析：ElementTree | Target |
-| JSON | 半結構化資料 | 鍵值與階層解析：Python json | Target |
-| HTML | 半結構化資料 | 標籤解析與文字擷取：Beautiful Soup | Target |
+| JPG | 影像型 | Vision API OCR；Tesseract 備選 | V0.2 |
+| PDF | 版面文件 | PyMuPDF 文字擷取；掃描文件必要時 OCR | V0.2 |
+| XLSX | 表格資料 | Pandas／openpyxl 欄位解析 | V0.2 |
+| PNG | 影像型 | Vision API OCR | Target |
+| CSV | 結構化表格 | Pandas | Target |
+| DOCX | 結構化文字 | python-docx 段落、標題及表格擷取 | Target |
+| TXT | 非結構化文字 | Python 文字讀取 | Target |
+| XML／JSON | 半結構化 | ElementTree／Python json 階層解析 | Target |
+| HTML | 半結構化 | Beautiful Soup 標籤解析與文字擷取 | Target |
 
-Target Scope 為上述格式的可擴充目標，不代表已支援。V0.2 PoC Scope 仍僅為 JPG、PDF、XLSX、四項人資知識主題、8–12 份模擬原始文件及 12–16 項測試案例，尚未建立。DOCX 指 Word Open XML，不包含舊版 DOC 或 Google Docs API。候選函式庫均不代表已安裝或驗證。
+Target Scope 為既有可擴充目標，不代表已支援。V0.2 PoC Scope 不變：JPG、PDF、XLSX，四項人資主題、8–12 份模擬文件與 12–16 項測試案例，均尚未建立。DOCX 指 Word Open XML，不含舊版 DOC 或 Google Docs API。工具均為候選，尚未安裝或驗證。
 
 ### Proposed Technology Stack
 
-核心方向為 Google Cloud Vision API、Python、Dify 與 Amazon Bedrock（PROPOSED）；方向決策為 CONFIRMED，但具體工具、模型版本與部署方式為 PENDING，並非已實作。Tesseract 為 ALTERNATIVE，不要求與雲端 OCR 同時實作或新增正式比較實驗。
+| 技術／狀態 | 預定用途及選用理由 | 待確認事項 |
+|---|---|---|
+| Google Cloud Vision API／PROPOSED | JPG 與必要掃描文件 OCR；研究跨雲端 API 及結構化回應 | 繁體中文品質、格式、認證、費用、校正及例外處理 |
+| Tesseract／ALTERNATIVE | 本機 OCR 備選，因應外傳限制或成本 | 是否採用及辨識品質；不強制與雲端 OCR 同時實作 |
+| Python／PROPOSED | 多格式解析、清理、標準化、分類與 Metadata；保留原始文件、結果和來源關係，支援可重複的資料品質研究 | 函式庫與處理流程 |
+| PyMuPDF、Pandas／openpyxl／PROPOSED | PDF 及 XLSX 解析 | 格式與資料擷取能力 |
+| JSON／CSV／PROPOSED | 中間內容、Metadata 與實驗紀錄候選 | 實際匯入及對應方式 |
+| Amazon S3／PROPOSED | 儲存清洗後文件及 Metadata，作為知識庫候選資料來源 | 格式、Metadata 對應與同步 |
+| Amazon Bedrock Knowledge Bases／PROPOSED | 優先評估託管式知識庫，減少自行建立 RAG 基礎設施 | 匯入、Chunking、Embedding、Retrieval、Metadata Filtering 與來源引用 |
+| Amazon S3 Vectors／PROPOSED | 優先評估低固定維運負擔的向量儲存，避免預先建立持續付費的叢集 | Region、模型相容性、Metadata 限制、檢索能力及費用；不保證免費 |
+| Amazon Bedrock 模型／PROPOSED | 候選 Embedding 與 LLM 服務 | 模型、區域、中文品質、存取條件及費用 |
+| AWS Lambda／PROPOSED | 輕量後端請求驗證、用量控制、RAG 查詢與結果回傳；不預先建立常駐 EC2 | Serverless 整合、部署與維護成本 |
+| API Gateway 或 Lambda Function URL／PENDING | 候選 API 存取方式 | 安全性、節流及成本；不採完全無保護的公開 Function URL |
+| HTML／CSS／JavaScript／PROPOSED | 最小問答展示，支援預設問題、輸入、答案與引用來源 | GitHub Pages 或 AWS Amplify 部署選型；不建立完整會員、歷史、上傳或管理後台 |
+| DynamoDB 原子計數器或其他低成本方案／PENDING | 候選後端配額儲存 | 原子性、費用與整合 |
+| AWS Budgets／PROPOSED | 預算警報 | 成本監控與提醒條件 |
+| Git／GitHub、VS Code／Codex、Excel／CSV／Python | 版本管理、開發與研究紀錄 | 本機 Git 已初始化；其餘使用方式待確認 |
 
-| 技術層級／技術 | 預定用途 | 選用理由 | 範圍 | 狀態 |
-|---|---|---|---|---|
-| VS Code／Codex | 開發環境 | 輔助編輯與開發 | 研究 | PROPOSED |
-| Git／GitHub | 版本與發布 | 管理變更及公開作品 | V0.1 起 | PROPOSED；本機 Git 已初始化，GitHub 發布尚未完成 |
-| Python | 多格式解析、API、清理、治理及實驗整理 | 批次處理及可重複執行紀錄 | V0.2 | PROPOSED |
-| Google Cloud Vision API | 圖片及掃描文件 OCR，取得文字及結構化回應供校正 | 回應圖片不可檢索問題，研究 API request／response 與轉換 | V0.2 | PROPOSED |
-| Tesseract | 本機 OCR 備選 | 因應雲端成本、限制或不宜外傳資料 | 備選 | ALTERNATIVE |
-| PyMuPDF | PDF 文字擷取 | 評估版面文件解析 | V0.2 | PROPOSED |
-| Pandas／openpyxl | Excel 表格解析 | 評估欄位處理 | V0.2 | PROPOSED |
-| python-docx／ElementTree／json／Beautiful Soup | 擴充格式解析 | 依格式結構處理文字與資料 | Target | PROPOSED |
-| JSON／CSV | 中間資料、Metadata 及實驗紀錄 | 便於交換與整理，實際匯入待驗證 | V0.2 候選 | PROPOSED |
-| Dify | Knowledge Base、Chunking、Embedding 設定、索引與檢索、Metadata 輔助檢索、Chatflow、Prompt 及 Web App | 利用既有流程與介面，減少自行開發基礎設施 | V0.2 | PROPOSED |
-| Amazon Bedrock | LLM、Embedding 模型服務及 IAM 存取研究 | 評估雲端模型與企業整合 | V0.2 | PROPOSED |
-| Claude 系列 | LLM 候選 | 評估文件問答 | V0.2 候選 | PROPOSED |
-| Cohere Embed Multilingual／Amazon Titan Text Embeddings | Embedding 候選；Titan 為備選方向 | 評估多語語意檢索 | V0.2 候選 | PROPOSED |
-| Dify 管理的知識索引 | 知識索引及檢索 | 配合平台工作流程 | V0.2 | PROPOSED |
-| Dify Web App | 既有對話介面 | 無須另行開發前端 | V0.2 | PROPOSED |
-| Excel／CSV／Python | 實驗紀錄與結果分析 | 整理比較與限制 | V0.2 | PROPOSED |
+Vision 優先評估 DOCUMENT_TEXT_DETECTION，TEXT_DETECTION 為其他候選。JPG 與掃描 PDF 不假設採相同 API 呼叫；PDF 直接處理或轉換成頁面影像須在 V0.2 確認。
 
-Vision 優先評估 DOCUMENT_TEXT_DETECTION，TEXT_DETECTION 為其他候選；繁體中文品質、認證、雲端專案設定、計費限制、校正及例外處理均待驗證。JPG 與掃描 PDF 不假設使用相同 API 呼叫；PDF 直接處理或轉為頁面影像均待 V0.2 確認。
+### 展示存取與成本控制
 
-Dify 的格式與匯入、Metadata／版本過濾、知識庫與檢索參數、Bedrock 整合、Cloud／Self-hosted、Web App 分享與存取、成本及模型呼叫限制均待驗證。Bedrock 的供應商整合、Region 與模型可用性、多語品質、IAM、認證、存取條件、成本及檢索品質均待驗證，不指定模型版本。預定由 Dify 管理知識庫及 RAG 流程，Bedrock 提供候選模型服務；不要求另建 Bedrock Knowledge Bases，也不宣稱已有公開可用介面。
+規劃免註冊展示，不要求完整會員或登入系統，可評估限時 Demo 體驗碼。AWS 憑證不得暴露於前端，也不允許前端取得可任意呼叫 Bedrock 的權限；後端必須先驗證請求及配額，再呼叫付費模型。預先記錄的測試案例可作為非即時展示備援。
+
+候選機制包括單次輸入與體驗提問數限制、全站每日配額、輸出 Token 限制、API Rate Limiting、Lambda Reserved Concurrency、後端原子配額計數、緊急停用及 AWS Budgets 預算警報。
+
+| 控制項目 | 初步候選值 |
+|---|---|
+| 單次提問長度 | 300 字 |
+| 單次體驗提問數 | 5 次 |
+| 全站每日查詢上限 | 30 次 |
+| 模型輸出 Token | 500 |
+| 每月預算警報 | USD 5 |
+
+數值僅供 V0.2 試算及可行性驗證，非已確認限制。Lambda 併發限制不等於每日用量或費用上限；AWS Budgets 警報不等於硬性費用上限；前端 JavaScript 限制不可取代後端配額。成本估算應涵蓋模型、Embedding、知識庫同步、儲存、API、日誌、OCR 及其他實際使用服務；所有雲端服務尚未建立或部署。
+
+商業背景文件原將 API 與自訂介面列為延後評估；本次更新後，V0.2 僅規劃最小 API 與展示介面，進階整合及完整自訂介面仍列為 V0.3 延後研究。
 
 ### 預定技術整合架構（Proposed Technology Architecture）
 
-此圖為 V0.2 預定整合概念，並非已部署架構；虛線區分待驗證整合及後續研究。平台無關的商業資料流程仍見 [Knowledge Pipeline](../assets/diagrams/Knowledge-Pipeline.mmd)，本圖呈現候選工具關係。[本圖 Mermaid 原始碼](../assets/diagrams/Proposed-Technology-Architecture.mmd)為主要維護來源。
+此圖為 V0.2 預定整合概念，非已部署架構；虛線標示備選、待驗證整合及後續研究。平台無關的流程見 [Knowledge Pipeline](../assets/diagrams/Knowledge-Pipeline.mmd)；[本圖 Mermaid 原始碼](../assets/diagrams/Proposed-Technology-Architecture.mmd)為主要維護來源。
 
 ```mermaid
 flowchart TD
-    subgraph L1["Layer 01｜模擬資料來源 Data Sources"]
+    subgraph L1["Layer 01｜資料來源 Data Sources"]
         JPG["JPG 圖片公告"]
         PDF["PDF 制度規章"]
         XLSX["XLSX 制度與薪酬表格"]
     end
     subgraph L2["Layer 02｜文件處理 Document Processing"]
         VISION["Google Cloud Vision API<br/>OCR"]
+        TESS["Tesseract<br/>Alternative OCR"]
         PDFTEXT["PyMuPDF<br/>文字擷取"]
-        SCAN["掃描 PDF<br/>OCR 路徑待驗證"]
+        SCAN["掃描 PDF OCR 路徑<br/>待驗證"]
         EXCEL["Pandas／openpyxl<br/>表格解析"]
-        TESS["Tesseract<br/>ALTERNATIVE"]
     end
     subgraph L3["Layer 03｜資料治理 Data Governance"]
-        PY["Python｜清理與標準化<br/>Normalized Content"]
+        PY["Python 清理與標準化"]
         GOV["分類、Metadata、版本與有效期間<br/>原始來源追溯"]
     end
-    subgraph L4["Layer 04｜AI 與 RAG 整合"]
-        KB["Dify Knowledge Base<br/>Chunking 與 Knowledge Index"]
-        RET["Dify Retrieval"]
-        CHAT["Dify Chatflow"]
-        EMB["Amazon Bedrock<br/>Embedding 候選模型"]
-        LLM["Amazon Bedrock<br/>LLM 候選模型"]
+    subgraph L4["Layer 04｜AWS 託管式 RAG AWS Managed RAG"]
+        S3["Amazon S3<br/>清洗後文件與 Metadata"]
+        KB["Amazon Bedrock Knowledge Bases<br/>匯入、Chunking、索引及 Retrieval"]
+        EMB["Bedrock Embedding<br/>候選模型"]
+        VEC["Amazon S3 Vectors<br/>向量儲存與檢索"]
+        LLM["Bedrock LLM<br/>候選生成模型"]
     end
     subgraph L5["Layer 05｜應用與驗證 Application & Evaluation"]
         USER["使用者查詢 User Query"]
-        APP["Dify Web App"]
-        ANSWER["答案與資料來源參照"]
-        TEST["A／B 對照實驗<br/>NOT TESTED"]
+        WEB["最小網頁問答 Minimal Web Chat"]
+        API["API Access<br/>Gateway 或 Function URL"]
+        LAMBDA["AWS Lambda"]
+        QUOTA["後端請求驗證與用量控制<br/>Quota & Request Validation"]
+        ANSWER["答案與引用來源<br/>Answer & Source Citations"]
+        TEST["A／B Comparison<br/>Evaluation: NOT TESTED"]
         METRICS["答案正確性、版本適用性<br/>來源追溯、證據不足回應"]
     end
     JPG --> VISION
+    JPG -. "備選 OCR" .-> TESS
     PDF --> PDFTEXT
     PDF --> SCAN
-    SCAN --> VISION
+    SCAN -. "OCR 路徑待驗證" .-> VISION
+    SCAN -. "必要轉換後備選" .-> TESS
     XLSX --> EXCEL
     VISION --> PY
+    TESS --> PY
     PDFTEXT --> PY
     EXCEL --> PY
-    TESS -. "備選 OCR" .-> PY
     PY --> GOV
-    GOV -. "匯入與 Metadata 對應待驗證" .-> KB
-    KB --> RET
-    USER --> APP --> CHAT
-    CHAT --> RET
-    RET --> CHAT
-    CHAT --> APP --> ANSWER
-    KB -. "跨平台整合待驗證：索引向量化" .-> EMB
-    RET -. "跨平台整合待驗證：查詢向量化" .-> EMB
-    CHAT -. "跨平台整合待驗證：生成" .-> LLM
+    GOV -. "文件與 Metadata 對應待驗證" .-> S3
+    S3 -. "匯入與同步待驗證" .-> KB
+    KB -. "索引建立與查詢向量化待驗證" .-> EMB
+    KB -. "向量索引與檢索待驗證" .-> VEC
+    USER --> WEB --> API --> LAMBDA --> QUOTA
+    QUOTA -. "驗證後查詢；整合待驗證" .-> KB
+    KB -. "生成與引用待驗證" .-> LLM
+    KB -. "結果回傳待驗證" .-> LAMBDA
+    LAMBDA --> WEB --> ANSWER
     ANSWER -. "後續研究與測試" .-> TEST
-    TEST -. "後續研究與測試" .-> METRICS
+    TEST -. "品質驗證" .-> METRICS
     classDef source fill:#f3f4f6,stroke:#6b7280,color:#111827;
     classDef ocr fill:#dbeafe,stroke:#2563eb,color:#1e3a8a;
-    classDef python fill:#ccfbf1,stroke:#0f766e,color:#134e4a;
-    classDef dify fill:#e0e7ff,stroke:#4f46e5,color:#1e1b4b;
-    classDef bedrock fill:#ffedd5,stroke:#c2410c,color:#7c2d12;
-    classDef evaluation fill:#f3f4f6,stroke:#6b7280,color:#111827;
-    class JPG,PDF,XLSX,USER,ANSWER source;
-    class VISION ocr;
-    class PDFTEXT,SCAN,EXCEL,TESS,PY,GOV python;
-    class KB,RET,CHAT,APP dify;
-    class EMB,LLM bedrock;
-    class TEST,METRICS evaluation;
+    classDef governance fill:#ccfbf1,stroke:#0f766e,color:#134e4a;
+    classDef aws fill:#ffedd5,stroke:#c2410c,color:#7c2d12;
+    classDef app fill:#e0e7ff,stroke:#4f46e5,color:#1e1b4b;
+    class JPG,PDF,XLSX,USER,ANSWER,TEST,METRICS source;
+    class VISION,TESS,PDFTEXT,SCAN,EXCEL ocr;
+    class PY,GOV governance;
+    class S3,KB,EMB,VEC,LLM,LAMBDA aws;
+    class WEB,API,QUOTA app;
 ```
 
 ### 技術參考與資料安全
 
-以下為後續研究的官方參考，並非已完成逐項研究或相容性驗證：[Google Cloud Vision OCR](https://cloud.google.com/vision/docs/ocr)、[Python](https://docs.python.org/3/)、[Dify](https://dify.ai/)、[Dify Documentation](https://docs.dify.ai/)、[Amazon Bedrock](https://aws.amazon.com/bedrock/)、[Amazon Bedrock Documentation](https://docs.aws.amazon.com/bedrock/)、[Tesseract](https://tesseract-ocr.github.io/)。
+以下僅為候選技術研究參考，未宣稱完成逐項閱讀、連結可用性或服務相容性驗證：[Google Cloud Vision OCR](https://cloud.google.com/vision/docs/ocr)、[Python](https://www.python.org/)、[Amazon S3](https://aws.amazon.com/s3/)、[Amazon Bedrock](https://aws.amazon.com/bedrock/)、[Bedrock Knowledge Bases](https://docs.aws.amazon.com/bedrock/latest/userguide/knowledge-base.html)、[Amazon S3 Vectors](https://aws.amazon.com/s3/features/vectors/)、[AWS Lambda](https://aws.amazon.com/lambda/)、[AWS Budgets](https://aws.amazon.com/aws-cost-management/aws-budgets/)、[Tesseract](https://github.com/tesseract-ocr/tesseract)。
 
-未來 Google Cloud 與 AWS 憑證不得寫入 Repository；API Request／Response 紀錄須移除憑證及敏感資訊。實際企業資料傳送至外部雲端服務前須另行評估資料安全與合規要求；本研究不代表已完成正式企業環境安全評估。研究資料均自行建立並模擬，不使用原企業機密或真實員工個資，也不提供實際人資制度或法律建議。
-
+未來 Google Cloud 與 AWS 憑證不得寫入 Repository；API Request／Response 紀錄須移除憑證及敏感資訊。實際企業資料傳送至外部雲端服務前須另行評估資料安全與合規要求；本研究未完成正式企業環境安全評估。實驗資料自行建立並模擬，不使用原企業機密或真實員工個資，也不提供實際人資制度或法律建議。
 ## 資料品質改善對照實驗
 
 | 組別 | 規劃資料處理 |
@@ -196,6 +203,6 @@ flowchart TD
 - PENDING：格式可用性、解析與 OCR 品質、版本衝突處理，以及平台過濾和來源呈現方式。
 - PENDING：模型與平台選型、整合方式、部署、成本、測試方法及對照組可比性。
 - PLANNED：建立模擬資料與案例，執行最小可行流程及品質驗證。
-- DEFERRED：V0.3 的 Bedrock 進階應用、API、自訂介面、權限管理及自動化，均屬選做且未承諾實作。
+- DEFERRED：V0.3 的 Bedrock 進階應用、進階 API、完整自訂介面、會員與權限及自動化，均屬選做且未承諾實作。
 
 目前沒有實驗數據、準確率或企業導入改善成果，也未宣稱完成正式訪談、調查或需求確認。

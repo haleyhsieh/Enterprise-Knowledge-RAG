@@ -1,64 +1,67 @@
 flowchart TD
-    subgraph L1["Layer 01｜模擬資料來源 Data Sources"]
+    subgraph L1["Layer 01｜資料來源 Data Sources"]
         JPG["JPG 圖片公告"]
         PDF["PDF 制度規章"]
         XLSX["XLSX 制度與薪酬表格"]
     end
     subgraph L2["Layer 02｜文件處理 Document Processing"]
         VISION["Google Cloud Vision API<br/>OCR"]
+        TESS["Tesseract<br/>Alternative OCR"]
         PDFTEXT["PyMuPDF<br/>文字擷取"]
-        SCAN["掃描 PDF<br/>OCR 路徑待驗證"]
+        SCAN["掃描 PDF OCR 路徑<br/>待驗證"]
         EXCEL["Pandas／openpyxl<br/>表格解析"]
-        TESS["Tesseract<br/>ALTERNATIVE"]
     end
     subgraph L3["Layer 03｜資料治理 Data Governance"]
-        PY["Python｜清理與標準化<br/>Normalized Content"]
+        PY["Python 清理與標準化"]
         GOV["分類、Metadata、版本與有效期間<br/>原始來源追溯"]
     end
-    subgraph L4["Layer 04｜AI 與 RAG 整合"]
-        KB["Dify Knowledge Base<br/>Chunking 與 Knowledge Index"]
-        RET["Dify Retrieval"]
-        CHAT["Dify Chatflow"]
-        EMB["Amazon Bedrock<br/>Embedding 候選模型"]
-        LLM["Amazon Bedrock<br/>LLM 候選模型"]
+    subgraph L4["Layer 04｜AWS 託管式 RAG AWS Managed RAG"]
+        S3["Amazon S3<br/>清洗後文件與 Metadata"]
+        KB["Amazon Bedrock Knowledge Bases<br/>匯入、Chunking、索引及 Retrieval"]
+        EMB["Bedrock Embedding<br/>候選模型"]
+        VEC["Amazon S3 Vectors<br/>向量儲存與檢索"]
+        LLM["Bedrock LLM<br/>候選生成模型"]
     end
     subgraph L5["Layer 05｜應用與驗證 Application & Evaluation"]
         USER["使用者查詢 User Query"]
-        APP["Dify Web App"]
-        ANSWER["答案與資料來源參照"]
-        TEST["A／B 對照實驗<br/>NOT TESTED"]
+        WEB["最小網頁問答 Minimal Web Chat"]
+        API["API Access<br/>Gateway 或 Function URL"]
+        LAMBDA["AWS Lambda"]
+        QUOTA["後端請求驗證與用量控制<br/>Quota & Request Validation"]
+        ANSWER["答案與引用來源<br/>Answer & Source Citations"]
+        TEST["A／B Comparison<br/>Evaluation: NOT TESTED"]
         METRICS["答案正確性、版本適用性<br/>來源追溯、證據不足回應"]
     end
     JPG --> VISION
+    JPG -. "備選 OCR" .-> TESS
     PDF --> PDFTEXT
     PDF --> SCAN
-    SCAN --> VISION
+    SCAN -. "OCR 路徑待驗證" .-> VISION
+    SCAN -. "必要轉換後備選" .-> TESS
     XLSX --> EXCEL
     VISION --> PY
+    TESS --> PY
     PDFTEXT --> PY
     EXCEL --> PY
-    TESS -. "備選 OCR" .-> PY
     PY --> GOV
-    GOV -. "匯入與 Metadata 對應待驗證" .-> KB
-    KB --> RET
-    USER --> APP --> CHAT
-    CHAT --> RET
-    RET --> CHAT
-    CHAT --> APP --> ANSWER
-    KB -. "跨平台整合待驗證：索引向量化" .-> EMB
-    RET -. "跨平台整合待驗證：查詢向量化" .-> EMB
-    CHAT -. "跨平台整合待驗證：生成" .-> LLM
+    GOV -. "文件與 Metadata 對應待驗證" .-> S3
+    S3 -. "匯入與同步待驗證" .-> KB
+    KB -. "索引建立與查詢向量化待驗證" .-> EMB
+    KB -. "向量索引與檢索待驗證" .-> VEC
+    USER --> WEB --> API --> LAMBDA --> QUOTA
+    QUOTA -. "驗證後查詢；整合待驗證" .-> KB
+    KB -. "生成與引用待驗證" .-> LLM
+    KB -. "結果回傳待驗證" .-> LAMBDA
+    LAMBDA --> WEB --> ANSWER
     ANSWER -. "後續研究與測試" .-> TEST
-    TEST -. "後續研究與測試" .-> METRICS
+    TEST -. "品質驗證" .-> METRICS
     classDef source fill:#f3f4f6,stroke:#6b7280,color:#111827;
     classDef ocr fill:#dbeafe,stroke:#2563eb,color:#1e3a8a;
-    classDef python fill:#ccfbf1,stroke:#0f766e,color:#134e4a;
-    classDef dify fill:#e0e7ff,stroke:#4f46e5,color:#1e1b4b;
-    classDef bedrock fill:#ffedd5,stroke:#c2410c,color:#7c2d12;
-    classDef evaluation fill:#f3f4f6,stroke:#6b7280,color:#111827;
-    class JPG,PDF,XLSX,USER,ANSWER source;
-    class VISION ocr;
-    class PDFTEXT,SCAN,EXCEL,TESS,PY,GOV python;
-    class KB,RET,CHAT,APP dify;
-    class EMB,LLM bedrock;
-    class TEST,METRICS evaluation;
+    classDef governance fill:#ccfbf1,stroke:#0f766e,color:#134e4a;
+    classDef aws fill:#ffedd5,stroke:#c2410c,color:#7c2d12;
+    classDef app fill:#e0e7ff,stroke:#4f46e5,color:#1e1b4b;
+    class JPG,PDF,XLSX,USER,ANSWER,TEST,METRICS source;
+    class VISION,TESS,PDFTEXT,SCAN,EXCEL ocr;
+    class PY,GOV governance;
+    class S3,KB,EMB,VEC,LLM,LAMBDA aws;
+    class WEB,API,QUOTA app;
