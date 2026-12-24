@@ -1,0 +1,51 @@
+flowchart TD
+    subgraph L1["Layer 01｜資料來源層 Data Sources"]
+        JPG["JPG｜圖片公告<br/>模擬文件 Synthetic Documents"]
+        PDF["PDF｜制度規章<br/>模擬文件 Synthetic Documents"]
+        XLSX["XLSX｜薪酬及制度表格<br/>模擬文件 Synthetic Documents"]
+    end
+    subgraph L2["Layer 02｜資料治理層 Data Governance"]
+        INV["原始文件盤點<br/>Data Inventory"]
+        PARSE["文件解析；需要時執行 OCR<br/>Document Parsing & OCR"]
+        CLEAN["資料清理與標準化<br/>Cleaning & Standardization"]
+        GOV["文件分類與 Metadata<br/>版本、有效期間、原始來源追溯"]
+    end
+    subgraph L3["Layer 03｜知識檢索層 RAG Retrieval"]
+        CHUNK["文字分段<br/>Chunking"]
+        EMBED["向量化<br/>Embedding"]
+        INDEX["知識索引／向量資料庫<br/>Knowledge Index / Vector Database"]
+        QUERY["員工查詢<br/>User Query"]
+        RET["相關知識檢索 Retrieval<br/>考量版本與有效期間適用性"]
+        LLM["大型語言模型生成<br/>LLM Generation"]
+        ANSWER["查詢答案與資料來源參照<br/>證據不足時適當回應"]
+    end
+    subgraph L4["Layer 04｜品質驗證層 Evaluation"]
+        EVAL["V0.2 Planned Evaluation<br/>Evaluation Status: NOT TESTED"]
+        ACC["答案正確性<br/>Answer Accuracy"]
+        VER["版本與有效期間適用性<br/>Version Validity"]
+        TRACE["資料來源可追溯性<br/>Source Traceability"]
+        INSUFF["證據不足時的回應<br/>Insufficient Evidence"]
+    end
+    JPG --> INV
+    PDF --> INV
+    XLSX --> INV
+    INV --> PARSE --> CLEAN --> GOV
+    GOV --> CHUNK --> EMBED --> INDEX
+    INDEX --> RET
+    QUERY --> RET
+    QUERY --> LLM
+    RET --> LLM --> ANSWER
+    ANSWER -. "後續研究與測試" .-> EVAL
+    EVAL --> ACC
+    EVAL --> VER
+    EVAL --> TRACE
+    EVAL --> INSUFF
+    classDef source fill:#f3f4f6,stroke:#6b7280,color:#111827;
+    classDef governance fill:#ccfbf1,stroke:#0f766e,color:#134e4a,stroke-width:2px;
+    classDef retrieval fill:#e0e7ff,stroke:#4f46e5,color:#1e1b4b;
+    classDef evaluation fill:#f3f4f6,stroke:#6b7280,color:#111827;
+    class JPG,PDF,XLSX source;
+    class INV,PARSE,CLEAN,GOV governance;
+    class CHUNK,EMBED,INDEX,QUERY,RET,LLM,ANSWER retrieval;
+    class EVAL,ACC,VER,TRACE,INSUFF evaluation;
+    style L2 fill:#f0fdfa,stroke:#0f766e,stroke-width:2px
